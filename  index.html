@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PEGGY TSENG // DESIGN_LAB_PORTFOLIO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght=300;400;700&family=Space+Grotesk:wght=300;400;700&family=JetBrains+Mono:wght=200;400&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #ffffff; --bg: #050505; }
+        body { font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif; background-color: var(--bg); color: #e5e7eb; overflow-x: hidden; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* 網格背景 */
+        .grid-bg {
+            background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* 藍圖模式樣式 */
+        .mode-blueprint { background-color: #001a35 !important; color: #00f0ff; }
+        .mode-blueprint .project-card { border: 1px solid #00f0ff !important; background: #002244 !important; }
+        .mode-blueprint img, .mode-blueprint video { filter: invert(1) sepia(1) saturate(5) hue-rotate(140deg); opacity: 0.6; mix-blend-mode: screen; }
+        .mode-blueprint text { fill: #00f0ff !important; }
+        .mode-blueprint rect { fill: #002244 !important; }
+        
+        .scanline {
+            width: 100%; height: 2px; background: rgba(255, 255, 255, 0.03);
+            position: fixed; top: 0; left: 0; pointer-events: none; z-index: 100;
+            animation: scan 10s linear infinite;
+        }
+        @keyframes scan { from { top: 0%; } to { top: 100%; } }
+
+        .active-view { background: white; color: black; }
+        .mode-blueprint .active-view { background: #00f0ff; color: #001a35; }
+    </style>
+</head>
+<body class="transition-all duration-500">
+
+    <div class="scanline"></div>
+    <div class="fixed inset-0 grid-bg pointer-events-none"></div>
+
+    <!-- 導覽列 -->
+    <nav class="fixed top-0 w-full z-[100] border-b border-white/10 bg-black/80 backdrop-blur-md px-6 py-3 flex justify-between items-center mono text-[10px] tracking-[0.2em]">
+        <div class="flex items-center gap-4">
+            <span class="font-bold text-white text-sm tracking-tighter">PEGGY TSENG // LAB_個人作品集</span>
+            <span class="hidden md:inline text-white/30">STATUS: SYSTEM_OPERATIONAL</span>
+        </div>
+        <div class="flex gap-8 items-center">
+            <a href="#projects" class="hover:text-white transition-colors">01_作品分類</a>
+            <button onclick="toggleModal('aboutModal')" class="hover:text-white transition-colors">02_關於我介紹</button>
+            <a href="#contact-section" class="hover:text-white transition-colors">03_聯絡資訊</a>
+            <div id="clock" class="text-white/40 hidden md:block">00:00:00</div>
+        </div>
+    </nav>
+
+    <!-- 側邊欄狀態 -->
+    <aside class="fixed left-6 top-1/2 -translate-y-1/2 z-50 hidden xl:flex flex-col gap-12 mono text-[9px] text-white/20 tracking-[0.3em] [writing-mode:vertical-lr]">
+        <div class="flex items-center gap-2">SCROLL_DEPTH <span class="text-white" id="scroll-pct">0%</span></div>
+        <div class="flex items-center gap-2">SYS_STATUS <span class="text-white">OPTIMIZED</span></div>
+    </aside>
+
+    <main class="relative z-10 pt-32 px-6 max-w-7xl mx-auto">
+        
+        <!-- 主標題與常駐自我介紹 -->
+        <header class="mb-32 border-l-2 border-white/10 pl-8 md:pl-12">
+            <p class="mono text-[10px] text-white/40 uppercase tracking-[0.5em] mb-6">[ HYPOTHESIS_STATEMENT ]</p>
+            
+            <h1 class="text-4xl md:text-7xl font-bold tracking-tighter leading-[1.1] mb-8 text-white">
+                曾珮綺的，<br>
+                個人作品集<span class="italic font-light text-white/50">「延續」</span>
+            </h1>
+
+            <!-- 常駐自我介紹區塊 -->
+            <div class="max-w-2xl mb-10 text-sm text-white/60 leading-relaxed font-light space-y-4">
+                <p>我是曾珮綺，專注於視覺傳達、品牌識別設計以及文化創意產業研究。</p>
+                <p>我擅長從日常考現與社會共享的系統架構中抽絲剝繭，透過簡練、結構感強的視覺語彙，去定義並凸顯個體在群體中的存在價值。試圖在理性排版與感性文化轉譯之間，摸索出最具張力的當代視覺解法。</p>
+            </div>
+            
+            <div class="flex flex-wrap gap-3">
+                <span class="px-4 py-1 border border-white/10 mono text-[10px] bg-white/5">平面視覺設計</span>
+                <span class="px-4 py-1 border border-white/10 mono text-[10px] bg-white/5">品牌識別規範</span>
+                <span class="px-4 py-1 border border-white/10 mono text-[10px] bg-white/5">數位動態多媒體</span>
+            </div>
+        </header>
+
+        <!-- 工具列 -->
+        <div class="sticky top-16 z-40 mb-12 flex justify-between items-center py-4 border-y border-white/10 bg-black/50 backdrop-blur-sm">
+            <div class="flex gap-2 mono text-[9px]">
+                <button id="btn-grid" onclick="setView('grid')" class="px-4 py-1 border border-white/20 active-view transition-all">MESH_GRID</button>
+                <button id="btn-list" onclick="setView('list')" class="px-4 py-1 border border-white/20 hover:bg-white/10 transition-all">DATA_TABLE</button>
+                <button id="btn-blue" onclick="toggleBlueprint()" class="px-4 py-1 border border-white/20 hover:bg-white/10 transition-all">BLUEPRINT</button>
+            </div>
+            <div class="mono text-[9px] text-white/40 uppercase hidden sm:block">
+                Visual Designer & Curator // Archive_2024-2026
+            </div>
+        </div>
+
+        <!-- 作品列表區塊 -->
+        <section id="projects" class="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/10 border border-white/10 transition-all duration-500">
+            
+            <!-- 作品 01 -->
+            <article onclick="toggleModal('projModal1')" class="project-card bg-[#050505] p-8 group relative overflow-hidden flex flex-col justify-between cursor-pointer">
+                <div>
+                    <div class="flex justify-between mono text-[10px] mb-8 text-white/30">
+                        <span>CAT_01 // 平面視覺設計</span>
+                        <span class="text-white">PROJECT_01 [ 點擊檢視 ]</span>
+                    </div>
+                    <div class="project-img-wrapper aspect-[16/10] bg-zinc-900 mb-8 border border-white/5 overflow-hidden w-full transition-all duration-500">
+                        <img src="images/1.jpg" alt="2026馬年紅包" class="w-full h-full object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\'><rect width=\'100%\' height=\'100%\' fill=\'%2318181b\'/><text x=\'50%\' y=\'50%\' font-family=\'monospace\' font-size=\'10\' fill=\'%233f3f46\' text-anchor=\'middle\' dy=\'.3em\'>images/專案1_圖片檔名.jpg</text></svg>'">
+                    </div>
+                    <div class="project-content">
+                        <h3 class="text-2xl font-bold mb-3 tracking-tight">2026 馬年紅包設計</h3>
+                        <p class="mono text-[10px] text-white/40 mb-4 tracking-widest uppercase">#紅包設計 #品牌識別 #IP創意</p>
+                        <p class="text-xs text-white/50 font-light leading-relaxed mb-2">◆ 專案簡介：為品牌與商家創意識別，搭配生肖紅包結合，建立具備節慶感與現代美學的載體。</p>
+                        <span class="mono text-[9px] text-white/30 underline group-hover:text-white transition-colors">VIEW_FULL_LAB_REPORT -></span>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 w-full h-1 bg-white scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
+            </article>
+
+            <!-- 作品 02 -->
+            <article onclick="toggleModal('projModal2')" class="project-card bg-[#050505] p-8 group relative overflow-hidden flex flex-col justify-between cursor-pointer">
+                <div>
+                    <div class="flex justify-between mono text-[10px] mb-8 text-white/30">
+                        <span>CAT_01 // 平面視覺設計</span>
+                        <span class="text-white">PROJECT_02 [ 點擊檢視 ]</span>
+                    </div>
+                    <div class="project-img-wrapper aspect-[16/10] bg-zinc-900 mb-8 border border-white/5 overflow-hidden w-full transition-all duration-500">
+                        <img src="images/2.png" alt="路況台灣奇觀" class="w-full h-full object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\'><rect width=\'100%\' height=\'100%\' fill=\'%2318181b\'/><text x=\'50%\' y=\'50%\' font-family=\'monospace\' font-size=\'10\' fill=\'%233f3f46\' text-anchor=\'middle\' dy=\'.3em\'>images/專案2_圖片檔名.jpg</text></svg>'">
+                    </div>
+                    <div class="project-content">
+                        <h3 class="text-2xl font-bold mb-3 tracking-tight">路況台灣奇觀</h3>
+                        <p class="mono text-[10px] text-white/40 mb-4 tracking-widest uppercase">#編輯設計 #視覺考現學 #台灣次文化</p>
+                        <p class="text-xs text-white/50 font-light leading-relaxed mb-2">◆ 專案簡介：考現台灣馬路上的怪力亂神與都市傳說，將日常交通亂象轉化為結構性的視覺紀錄。</p>
+                        <span class="mono text-[9px] text-white/30 underline group-hover:text-white transition-colors">VIEW_FULL_LAB_REPORT -></span>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 w-full h-1 bg-white scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
+            </article>
+
+            <!-- 作品 03 (新增：影片作品) -->
+            <article onclick="toggleModal('projModal3')" class="project-card bg-[#050505] p-8 group relative overflow-hidden flex flex-col justify-between cursor-pointer">
+                <div>
+                    <div class="flex justify-between mono text-[10px] mb-8 text-white/30">
+                        <span>CAT_03 // 動態視覺與策展</span>
+                        <span class="text-white">PROJECT_03 [ 點擊檢視 ]</span>
+                    </div>
+                    <div class="project-img-wrapper aspect-[16/10] bg-zinc-900 mb-8 border border-white/5 overflow-hidden w-full transition-all duration-500">
+                        <video class="w-full h-full object-cover opacity-50 group-hover:opacity-100 transition-opacity duration-700" autoplay loop muted playsinline>
+                            <source src="images/3.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="project-content">
+                        <h3 class="text-2xl font-bold mb-3 tracking-tight">Schoolgirl byebye - 軟弱</h3>
+                        <p class="mono text-[10px] text-white/40 mb-4 tracking-widest uppercase">#動態影像 #動態海報 #概念策展</p>
+                        <p class="text-xs text-white/50 font-light leading-relaxed mb-2">◆ 專案簡介：以動態影像與低傳真底片質感重構都市疏離感，捕捉個體在日常通勤與私密空間中的軟弱狀態，探討現代人在集體環境下的防禦機制與情感軌跡</p>
+                        <span class="mono text-[9px] text-white/30 underline group-hover:text-white transition-colors">VIEW_FULL_LAB_REPORT -></span>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 w-full h-1 bg-white scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
+            </article>
+
+            <!-- 作品 04 (新增：圖文作品) -->
+            <article onclick="toggleModal('projModal4')" class="project-card bg-[#050505] p-8 group relative overflow-hidden flex flex-col justify-between cursor-pointer">
+                <div>
+                    <div class="flex justify-between mono text-[10px] mb-8 text-white/30">
+                        <span>CAT_02 // 品牌整合識別</span>
+                        <span class="text-white">PROJECT_04 [ 點擊檢視 ]</span>
+                    </div>
+                    <div class="project-img-wrapper aspect-[16/10] bg-zinc-900 mb-8 border border-white/5 overflow-hidden w-full transition-all duration-500">
+                        <img src="images/6.png" alt="蛇年限定" class="w-full h-full object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\'><rect width=\'100%\' height=\'100%\' fill=\'%2318181b\'/><text x=\'50%\' y=\'50%\' font-family=\'monospace\' font-size=\'10\' fill=\'%233f3f46\' text-anchor=\'middle\' dy=\'.3em\'>images/6.png</text></svg>'">
+                    </div>
+                    <div class="project-content">
+                        <h3 class="text-2xl font-bold mb-3 tracking-tight">巳時星移｜2025 蛇年限定禮盒包裝設計</h3>
+                        <p class="mono text-[10px] text-white/40 mb-4 tracking-widest uppercase">#包裝 #海報設計 #文化創新</p>
+                        <p class="text-xs text-white/50 font-light leading-relaxed mb-2">◆ 本專案以 2025 乙巳蛇年為核心，打破傳統新年非紅即金的刻板視覺，改以高飽和度的暖橙色作為主基調，營造出充滿活力、新穎且具未來感的節慶氛圍，視覺主圖象徵時空轉移與萬物復甦，將生肖「蛇」轉化為流暢、具現代雕塑感的幾何線條，盤旋於象徵新希望的星芒與神祕的宇宙星體之間。青綠色的蛇身與溫暖的背景形成強烈對比，展現出既衝突又和諧的當代美學。</p>
+                        <span class="mono text-[9px] text-white/30 underline group-hover:text-white transition-colors">VIEW_FULL_LAB_REPORT -></span>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 w-full h-1 bg-white scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
+            </article>
+
+            <!-- 作品 05 (原本的作品 03，大滿版影片區塊) -->
+            <article onclick="toggleModal('projModal5')" class="project-card bg-[#050505] p-8 group relative overflow-hidden md:col-span-2 flex flex-col justify-between cursor-pointer">
+                <div>
+                    <div class="flex justify-between mono text-[10px] mb-8 text-white/30">
+                        <span>CAT_03 // 數位多媒體與 IP 角色</span>
+                        <span class="text-white">PROJECT_05 [ 點擊檢視 ]</span>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="md:col-span-1">
+                            <div class="project-img-wrapper aspect-square bg-zinc-900 border border-white/5 overflow-hidden w-full transition-all duration-500">
+                                <video class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-700" autoplay loop muted playsinline>
+                                    <source src="images/4.mp4" type="video/mp4">
+                                </video>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 flex flex-col justify-center">
+                            <h3 class="text-3xl font-bold mb-3 tracking-tight">交通B小子 (Traffic B-Boy)</h3>
+                            <p class="mono text-[10px] text-white/40 mb-4 tracking-widest uppercase">#IP角色設計 #公共空間美學 #動態影像</p>
+                            <p class="text-xs text-white/50 font-light leading-relaxed mb-4">◆ 專案簡介：重新詮釋交通慢行的在地化視覺語言，打破體制內宣導設計的沉悶僵局。結合街舞手勢將安全意識轉化為日常美學。</p>
+                            <span class="mono text-[9px] text-white/30 underline group-hover:text-white transition-colors">VIEW_FULL_LAB_REPORT -></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 w-full h-1 bg-white scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
+            </article>
+
+        </section>
+
+        <!-- 聯絡資訊區塊 -->
+        <section id="contact-section" class="mt-32 border border-white/10 bg-zinc-950/50 p-8 md:p-12 transition-all">
+            <div class="mono text-[10px] text-white/30 mb-6 tracking-[0.5em]">CONTACT_CHANNELS</div>
+            <h2 class="text-3xl font-bold text-white mb-8 tracking-tight">聯絡資訊</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mono text-xs">
+                <div class="border-l border-white/10 pl-4">
+                    <span class="block text-white/20 mb-2">E-MAIL</span>
+                    <a href="mailto:peggy.tseng@lab.io" class="text-white hover:text-white/70 transition-colors underline">peggy.tseng@lab.io</a>
+                </div>
+                <div class="border-l border-white/10 pl-4">
+                    <span class="block text-white/20 mb-2">作品連結</span>
+                    <div class="flex gap-4">
+                        <a href="https://www.instagram.com/iamaluuuu_43?igsh=MTdzcXV2eXJvYmhyNw==" class="text-white hover:underline">BEHANCE</a>
+                        <span class="text-white/20">/</span>
+                        <a href="https://www.behance.net/8e1175c5" class="text-white hover:underline">INSTAGRAM</a>
+                    </div>
+                </div>
+                <div class="border-l border-white/10 pl-4">
+                    <span class="block text-white/20 mb-2">CURRENT_LOCATION</span>
+                    <span class="text-white">TAIPEI, TAIWAN (GMT+8)</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="mt-40 border-t border-white/10 py-20 px-6 mono text-[10px] text-white/20">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="tracking-[0.5em]">© 2026 TSENG,PEI-CHI // ALL RIGHTS RESERVED</div>
+            <div class="flex gap-8">
+                <span>LOC: TAIPEI_TW</span>
+                <span>STATUS: STABLE_BUILD</span>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ==================== 彈出視窗系列 (燈箱頁面) ==================== -->
+
+    <!-- 關於我詳細介紹彈窗 -->
+    <div id="aboutModal" class="fixed inset-0 bg-black/95 backdrop-blur-xl flex items-center justify-center z-[200] opacity-0 pointer-events-none transition-all duration-500">
+        <div class="max-w-2xl w-full p-12 border border-white/10 bg-zinc-950 mx-4 relative">
+            <button onclick="toggleModal('aboutModal')" class="absolute top-8 right-8 mono text-[10px] text-white/40 hover:text-white">[ ESC_CLOSE ]</button>
+            <div class="mono text-[10px] text-white/30 mb-8 tracking-[0.5em]">RESEARCHER_PROFILE</div>
+            
+            <h2 class="text-4xl font-bold text-white mb-2">曾珮綺 TSENG,PEI-CHI</h2>
+            <p class="mono text-xs text-white/40 mb-10">Visual Designer & Researcher</p>
+            
+            <div class="space-y-6 text-sm text-white/60 leading-relaxed font-light">
+                <p>我是視覺設計師，專注於文化創意產業的視覺轉譯與概念策展。</p>
+                <p>設計對我而言是一場關於符號、空間與集體情感的感官實驗。我傾向在極簡與現代的框架中，進行大膽的色彩與材質實驗，並透過重構當代幾何與符號，將抽象的概念轉化為具備觸覺與視覺層次的實體載體。
+設計實踐涵蓋視覺識別系統、品牌裝幀、動態視覺以及概念展覽企劃。在平面與數位載體之間，我習慣抽離傳統的思維框架，提煉核心意象的靈動與神祕感，試圖在衝突與和諧的美學中，為每個專案建立獨特且具備未來感的視覺辨識度。</p>
+            </div>
+            
+            <div class="mt-12 pt-8 border-t border-white/10 grid grid-cols-2 gap-4 mono text-[9px]">
+                <div>
+                    <span class="block text-white/20 mb-2"> E-mail </span>
+                    <a href="mailto:peggy.tseng@lab.io" class="text-white hover:underline">kina940118@gmil.com</a>
+                </div>
+                <div>
+                    <span class="block text-white/20 mb-2">社群</span>
+                    <a href="https://www.instagram.com/iamaluuuu_43?igsh=MTdzcXV2eXJvYmhyNw==" class="text-white hover:underline">INSTAGRAM</a> / <a href="https://www.behance.net/8e1175c5" class="text-white hover:underline">BEHANCE</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作品 01 細節內頁彈窗 -->
+    <div id="projModal1" class="fixed inset-0 bg-black/98 backdrop-blur-2xl overflow-y-auto z-[200] opacity-0 pointer-events-none transition-all duration-500 py-20 px-6">
+        <div class="max-w-4xl w-full border border-white/10 bg-zinc-950 mx-auto p-8 md:p-16 relative">
+            <button onclick="toggleModal('projModal1')" class="absolute top-8 right-8 mono text-[10px] text-white/40 hover:text-white">[ ESC_CLOSE_PROJECT ]</button>
+            
+            <div class="mono text-[10px] text-white/30 mb-4">EXP_NO_001 // LAB_REPORT</div>
+            <h2 class="text-4xl font-bold text-white mb-6">2026 馬年紅包設計</h2>
+            
+            <div class="w-full bg-zinc-900 border border-white/5 mb-10 aspect-[16/9] overflow-hidden">
+                <img src="images/1.jpg" class="w-full h-full object-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\'><rect width=\'100%\' height=\'100%\' fill=\'%2318181b\'/><text x=\'50%\' y=\'50%\' font-family=\'monospace\' font-size=\'14\' fill=\'%233f3f46\' text-anchor=\'middle\'>images/1.jpg</text></svg>'">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-sm font-light leading-relaxed text-white/70">
+                <div class="md:col-span-2 space-y-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 專案簡介</h4>
+                        <p>為品牌與商家創意識別，搭配今年生肖的紅包結合，建立具備節慶感與現代美學的載體。</p>
+                    </div>
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計概念</h4>
+                        <p>利用線條的延續性勾勒馬年奔騰意象，將傳統年節符號簡化，帶入當代實驗室的冷冽結構感。打破過往紅包流於俗套的圖樣，聚焦於印刷材質的觸覺手感與當代幾何構成。</p>
+                    </div>
+                </div>
+                
+                <div class="md:col-span-1 space-y-8 border-t md:border-t-0 md:border-l border-white/10 pt-8 md:pt-0 md:pl-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計規格</h4>
+                        <p class="mono text-xs leading-relaxed">180mm × 90mm<br>150g 頂級美術硃紅紙<br>特色金屬絹印技術</p>
+                    </div>
+                    <div class="border-t border-white/10 pt-6">
+                        <h4 class="mono text-xs text-white font-bold mb-3">◆ 色彩計畫</h4>
+                        <div class="space-y-2 mono text-[11px]">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #FF5500;"></span>
+                                <span class="text-white/80">#FF5500</span>
+                                <span class="text-white/40">// 主調 50%</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #00FFCC;"></span>
+                                <span class="text-white/80">#00FFCC</span>
+                                <span class="text-white/40">// 亮色 20%</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #0A1128;"></span>
+                                <span class="text-white/80">#0A1128</span>
+                                <span class="text-white/40">// 基底 25%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+                   
+    <!-- 作品 02 細節內頁彈窗 -->
+    <div id="projModal2" class="fixed inset-0 bg-black/98 backdrop-blur-2xl overflow-y-auto z-[200] opacity-0 pointer-events-none transition-all duration-500 py-20 px-6">
+        <div class="max-w-4xl w-full border border-white/10 bg-zinc-950 mx-auto p-8 md:p-16 relative">
+            <button onclick="toggleModal('projModal2')" class="absolute top-8 right-8 mono text-[10px] text-white/40 hover:text-white">[ ESC_CLOSE_PROJECT ]</button>
+            
+            <div class="mono text-[10px] text-white/30 mb-4">EXP_NO_002 // LAB_REPORT</div>
+            <h2 class="text-4xl font-bold text-white mb-6">路況台灣奇觀</h2>
+            
+            <div class="w-full bg-zinc-900 border border-white/5 mb-10 aspect-[16/9] overflow-hidden">
+                <img src="images/2.png" class="w-full h-full object-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\'><rect width=\'100%\' height=\'100%\' fill=\'%2318181b\'/><text x=\'50%\' y=\'50%\' font-family=\'monospace\' font-size=\'14\' fill=\'%233f3f46\' text-anchor=\'middle\'>images/2.jpg</text></svg>'">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-sm font-light leading-relaxed text-white/70">
+                <div class="md:col-span-2 space-y-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 專案簡介</h4>
+                        <p>考現台灣馬路上的怪力亂神與都市傳說，將日常交通亂象轉化為結構性的視覺紀錄。</p>
+                    </div>
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計概念</h4>
+                        <p>以冷靜、抽離的系統化圖表，排版對比台灣馬路極度混亂的日常，呈現荒謬的黑色幽默。將鐵皮漏水、變電箱、隨性柏油補丁符號化，形成屬於這座島嶼的非官方視覺檔案。</p>
+                    </div>
+                </div>
+                <div class="md:col-span-1 space-y-8 border-t md:border-t-0 md:border-l border-white/10 pt-8 md:pt-0 md:pl-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計規格</h4>
+                        <div class="md:col-span-1 space-y-8 border-t md:border-t-0 md:border-l border-white/10 pt-8 md:pt-0 md:pl-8">
+                    </div>
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計規格</h4>
+                        <p class="mono text-xs leading-relaxed">A4 變形規格開本<br>120 頁特殊網點全彩印刷<br>外觀手工裸背穿線裝訂</p>
+                    </div>
+                    <!-- 新增：極簡色彩計畫 -->
+                    <div class="border-t border-white/10 pt-6">
+                        <h4 class="mono text-xs text-white font-bold mb-3">◆ 色彩計畫</h4>
+                        <div class="space-y-2 mono text-[11px]">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #FFD700;"></span>
+                                <span class="text-white/80">#FFD700</span>
+                                <span class="text-white/40">// 警示 30%</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #0D0D0D;"></span>
+                                <span class="text-white/80">#0D0D0D</span>
+                                <span class="text-white/40">// 結構 45%</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #FF3366;"></span>
+                                <span class="text-white/80">#FF3366</span>
+                                <span class="text-white/40">// 訊號 5%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作品 03 細節內頁彈窗 (新增影片細頁) -->
+    <div id="projModal3" class="fixed inset-0 bg-black/98 backdrop-blur-2xl overflow-y-auto z-[200] opacity-0 pointer-events-none transition-all duration-500 py-20 px-6">
+        <div class="max-w-4xl w-full border border-white/10 bg-zinc-950 mx-auto p-8 md:p-16 relative">
+            <button onclick="toggleModal('projModal3')" class="absolute top-8 right-8 mono text-[10px] text-white/40 hover:text-white">[ ESC_CLOSE_PROJECT ]</button>
+            
+            <div class="mono text-[10px] text-white/30 mb-4">EXP_NO_003 // LAB_REPORT</div>
+            <h2 class="text-4xl font-bold text-white mb-6">【 Schoolgirl byebye - 軟弱</h2>
+            
+            <div class="w-full bg-zinc-900 border border-white/5 mb-10 aspect-[16/9] overflow-hidden">
+                <video class="w-full h-full object-cover" controls autoplay loop muted playsinline>
+                    <source src="images/3.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-sm font-light leading-relaxed text-white/70">
+                <div class="md:col-span-2 space-y-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 專案簡介</h4>
+                        <p>Official Music Video 視覺企劃</p>
+                    </div>
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 影片概念</h4>
+                        <p>整本 MV 視覺以「都市疏離感」與「個體的內在軟弱」為核心。透過日常通勤的公車、深夜的捷運、空曠的草地等場景，捕捉現代人在繁華都市中，刻意與他人保持距離、試圖掩飾內心脆弱的真實切片<畫面採用帶有顆粒感的復古色調宛如 16mm 底片或 DV 質感，配合藍綠色的冷調夜景，與白天略帶沉悶的綠色草地，烘托出歌曲中那股淡淡的哀傷與無奈。</p>
+                    </div>
+                </div>
+                <div class="md:col-span-1 space-y-8 border-t md:border-t-0 md:border-l border-white/10 pt-8 md:pt-0 md:pl-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 攝影規格</h4>
+                        <p class="mono text-xs">Full HD 錄像帶動態<br>After Effects 向量位移控制<br>立體聲實驗環境音軌</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作品 04 細節內頁彈窗 (新增圖文細頁) -->
+    <div id="projModal4" class="fixed inset-0 bg-black/98 backdrop-blur-2xl overflow-y-auto z-[200] opacity-0 pointer-events-none transition-all duration-500 py-20 px-6">
+        <div class="max-w-4xl w-full border border-white/10 bg-zinc-950 mx-auto p-8 md:p-16 relative">
+            <button onclick="toggleModal('projModal4')" class="absolute top-8 right-8 mono text-[10px] text-white/40 hover:text-white">[ ESC_CLOSE_PROJECT ]</button>
+            
+            <div class="mono text-[10px] text-white/30 mb-4">EXP_NO_004 // LAB_REPORT</div>
+            <h2 class="text-4xl font-bold text-white mb-6">巳時星移｜2025 蛇年限定禮盒包裝設計</h2>
+            
+            <div class="w-full bg-zinc-900 border border-white/5 mb-10 aspect-[16/9] overflow-hidden">
+                <img src="images/66.jpg" class="w-full h-full object-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\'><rect width=\'100%\' height=\'100%\' fill=\'%2318181b\'/><text x=\'50%\' y=\'50%\' font-family=\'monospace\' font-size=\'14\' fill=\'%233f3f46\' text-anchor=\'middle\'>images/6.png</text></svg>'">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-sm font-light leading-relaxed text-white/70">
+                <div class="md:col-span-2 space-y-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 專案簡介</h4>
+                        <p>以 2025 乙巳蛇年為核心，打破傳統新春視覺框架。改以高飽和度暖橙色重塑節慶氛圍，並將生肖轉化為幾何雕塑線條，在星芒與星體間展現衝突而和諧的當代美學。</p>
+                    </div>
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計概念</h4>
+                        <p>本專案以 2025 乙巳蛇年為核心，打破傳統新年非紅即金的刻板視覺，改以高飽和度的暖橙色作為主基調，營造出充滿活力、新穎且具未來感的節慶氛圍，視覺主圖象徵「時空轉移與萬物復甦」，將生肖「蛇」轉化為流暢、具現代雕塑感的幾何線條，盤旋於象徵新希望的星芒與神祕的宇宙星體之間。青綠色的蛇身與溫暖的背景形成強烈對比，展現出既衝突又和諧的當代美學。</p>
+                    </div>
+                </div>
+                <div class="md:col-span-1 space-y-8 border-t md:border-t-0 md:border-l border-white/10 pt-8 md:pt-0 md:pl-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計規格</h4>
+                        <p class="mono text-xs">活動標準字與主視覺設計<br>數位文宣排版系統規範<br>現場指標與旗幟衍生載體</p>
+		    <div>
+		<!-- 新增：極簡色彩計畫 -->
+                    <div class="border-t border-white/10 pt-6">
+                        <h4 class="mono text-xs text-white font-bold mb-3">◆ 色彩計畫</h4>
+                        <div class="space-y-2 mono text-[11px]">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #C85A53;"></span>
+                                <span class="text-white/80">#FFD700</span>
+                                <span class="text-white/40">// 生命 30%</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #E5B25D;"></span>
+                                <span class="text-white/80">#0D0D0D</span>
+                                <span class="text-white/40">// 希望 45%</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: #538694;"></span>
+                                <span class="text-white/80">#FF3366</span>
+                                <span class="text-white/40">// 掉落 5%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>   
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作品 05 細節內頁彈窗 -->
+    <div id="projModal5" class="fixed inset-0 bg-black/98 backdrop-blur-2xl overflow-y-auto z-[200] opacity-0 pointer-events-none transition-all duration-500 py-20 px-6">
+        <div class="max-w-4xl w-full border border-white/10 bg-zinc-950 mx-auto p-8 md:p-16 relative">
+            <button onclick="toggleModal('projModal5')" class="absolute top-8 right-8 mono text-[10px] text-white/40 hover:text-white">[ ESC_CLOSE_PROJECT ]</button>
+            
+            <div class="mono text-[10px] text-white/30 mb-4">EXP_NO_005 // LAB_REPORT</div>
+            <h2 class="text-4xl font-bold text-white mb-6">交通B小子 (Traffic B-Boy)</h2>
+            
+            <div class="w-full bg-zinc-900 border border-white/5 mb-10 aspect-[16/9] overflow-hidden">
+                <video class="w-full h-full object-cover" controls autoplay loop muted playsinline>
+                    <source src="images/4.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-sm font-light leading-relaxed text-white/70">
+                <div class="md:col-span-2 space-y-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 專案簡介</h4>
+                        <p>重新詮釋交通慢行的在地化視覺語言，打破體制內宣導設計的沉悶僵局。</p>
+                    </div>
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計概念</h4>
+                        <p>以警示系統的黃黑三角為主體，結合國際街舞手勢「停、看、聽」，將僵硬的安全意識轉化為帶有叛逆街頭感的潮流公仔與符號系統。透過實體貼紙與動態宣導，讓美學不著痕跡地內化成日常風景。</p>
+                    </div>
+                </div>
+                <div class="md:col-span-1 space-y-8 border-t md:border-t-0 md:border-l border-white/10 pt-8 md:pt-0 md:pl-8">
+                    <div>
+                        <h4 class="mono text-xs text-white font-bold mb-2">◆ 設計規格</h4>
+                        <p class="mono text-xs">Blender 3D 建模幾何渲染<br>4K 60fps 動態視覺宣導片<br>戶外抗UV防水PVC貼紙</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // 1. 捲動進度追蹤
+        window.addEventListener('scroll', () => {
+            const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = totalScroll > 0 ? Math.round((window.scrollY / totalScroll) * 100) : 0;
+            document.getElementById('scroll-pct').innerText = `${pct}%`;
+        });
+
+        // 2. 時鐘
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toTimeString().split(' ')[0];
+        }, 1000);
+
+        // 3. 視圖切換
+        function setView(mode) {
+            const grid = document.getElementById('projects');
+            const cards = document.querySelectorAll('.project-card');
+            const wrappers = document.querySelectorAll('.project-img-wrapper');
+            
+            document.querySelectorAll('.mono button').forEach(b => b.classList.remove('active-view'));
+            
+            if (mode === 'list') {
+                grid.classList.remove('md:grid-cols-2');
+                grid.classList.add('grid-cols-1');
+                document.getElementById('btn-list').classList.add('active-view');
+                cards.forEach(c => c.classList.add('md:flex', 'gap-12', 'items-center'));
+                wrappers.forEach(w => w.classList.add('md:w-1/3', 'mb-0'));
+            } else {
+                grid.classList.add('md:grid-cols-2');
+                grid.classList.remove('grid-cols-1');
+                document.getElementById('btn-grid').classList.add('active-view');
+                cards.forEach(c => c.classList.remove('md:flex', 'gap-12', 'items-center'));
+                wrappers.forEach(w => w.classList.remove('md:w-1/3', 'mb-0'));
+            }
+        }
+
+        function toggleBlueprint() {
+            document.body.classList.toggle('mode-blueprint');
+            document.getElementById('btn-blue').classList.toggle('active-view');
+        }
+
+        // 彈窗控制系統
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('opacity-0');
+            modal.classList.toggle('pointer-events-none');
+            
+            if (!modal.classList.contains('pointer-events-none')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        }
+    </script>
+</body>
+</html>
